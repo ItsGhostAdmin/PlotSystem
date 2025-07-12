@@ -1,0 +1,33 @@
+name: PlotSystemGL
+version: '1.0'
+main: de.ghost.plotsystem.main.Main
+api-version: '1.21'
+
+commands:
+  p:
+  createcitybuild:
+  tpworld:
+  spawn:
+  eco:
+  bank:
+  money:
+  pay:
+  warp:
+  delwarp:
+  setwarp:
+  tpaccept:
+  tpadeny:
+  tpa:
+  tpahere:
+  playtime:
+  chatclear:
+  v:
+  vanish:
+  rtp:
+  home:
+  sethome:
+  delhome:
+  job:
+  ec:
+  ptime:
+  pweather:
