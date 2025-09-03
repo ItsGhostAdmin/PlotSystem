@@ -12,12 +12,15 @@ public class TpWorldCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender instanceof Player p) {
-            World world = Bukkit.getWorld("citybuild");
-            if (world != null) {
-                p.teleport(world.getSpawnLocation());
-            } else {
-                p.sendMessage(Main.prefix + "§cCityBuild Welt nich gefunden");
+            if (p.hasPermission("citybuild.tpworld")) {
+                World world = Bukkit.getWorld("citybuild");
+                if (world != null) {
+                    p.teleport(world.getSpawnLocation());
+                } else {
+                    p.sendMessage(Main.prefix + "§cCityBuild Welt nich gefunden");
+                }
             }
+
         }
         return true;
     }

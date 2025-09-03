@@ -1,0 +1,20 @@
+mysql:
+  host: "45.142.114.119"
+  port: 3306
+  database: "citybuild"
+  user: "admin"
+  password: "2YWXntk06xQZ"
+  useSSL: false
+  autoReconnect: true
+
+gui:
+  title: "&7&lDeine Homes"
+
+# Maximale Homes je Permission. Es zählt der höchste Wert, den ein Spieler besitzt.
+limits:
+  - permission: "homes.ultra"
+    max: 5
+  - permission: "homes.premium"
+    max: 3
+  - permission: "homes.spieler"
+    max: 2

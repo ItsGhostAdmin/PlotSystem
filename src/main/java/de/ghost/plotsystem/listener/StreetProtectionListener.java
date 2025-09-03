@@ -1,5 +1,6 @@
 package de.ghost.plotsystem.listener;
 
+import de.ghost.plotsystem.main.Main;
 import de.ghost.plotsystem.plot.Plot;
 import de.ghost.plotsystem.plot.PlotManager;
 import org.bukkit.World;
@@ -24,24 +25,30 @@ public class StreetProtectionListener implements Listener {
     public void onBlockBreak(BlockBreakEvent event) {
         if (!isCitybuildWorld(event.getPlayer().getWorld())) return;
 
-        if (isOnStreet(event.getBlock().getX(), event.getBlock().getZ())) {
-            event.setCancelled(true);
-            event.getPlayer().sendMessage("§cAuf der Straße darfst du keine Blöcke abbauen.");
-        } else if (event.getPlayer().hasPermission("plots.admin") || event.getPlayer().isOp()) {
-            event.setCancelled(false);
+        if (event.getPlayer().hasPermission("plots.admin") || event.getPlayer().isOp()) return;
+
+        if (isCitybuildWorld(event.getPlayer().getWorld())) {
+            if (isOnStreet(event.getBlock().getX(), event.getBlock().getZ())) {
+                event.setCancelled(true);
+                event.getPlayer().sendMessage(Main.prefix + "Auf der Straße darfst du keine Blöcke abbauen.");
+            }
         }
+
     }
 
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
         if (!isCitybuildWorld(event.getPlayer().getWorld())) return;
 
-        if (isOnStreet(event.getBlock().getX(), event.getBlock().getZ())) {
-            event.setCancelled(true);
-            event.getPlayer().sendMessage("§cAuf der Straße darfst du keine Blöcke platzieren.");
-        } else if (event.getPlayer().hasPermission("plots.admin")) {
-            event.setCancelled(false);
+        if (event.getPlayer().hasPermission("plots.admin") || event.getPlayer().isOp()) return;
+
+        if (isCitybuildWorld(event.getPlayer().getWorld())) {
+            if (isOnStreet(event.getBlock().getX(), event.getBlock().getZ())) {
+                event.setCancelled(true);
+                event.getPlayer().sendMessage(Main.prefix + "§cAuf der Straße darfst du keine Blöcke platzieren.");
+            }
         }
+
     }
 
     @EventHandler
@@ -61,7 +68,7 @@ public class StreetProtectionListener implements Listener {
                     event.setCancelled(false);
                 } else {
                     event.setCancelled(true);
-                    player.sendMessage("§cAuf der Straße oder auf unclaimed Plots darfst du keine Entities angreifen.");
+                    player.sendMessage(Main.prefix + "Auf der Straße oder auf unclaimed Plots darfst du keine Entities angreifen.");
                 }
             } else {
                 event.setCancelled(true);
@@ -78,7 +85,7 @@ public class StreetProtectionListener implements Listener {
 
         if (isOnStreet(x, z)) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage("§cAuf der Straße darfst du keine Entities benutzen.");
+            event.getPlayer().sendMessage(Main.prefix + "Auf der Straße darfst du keine Entities benutzen.");
         } else if (event.getPlayer().hasPermission("plots.admin")) {
             event.setCancelled(false);
         }

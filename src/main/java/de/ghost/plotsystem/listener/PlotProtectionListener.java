@@ -33,20 +33,46 @@ public class PlotProtectionListener implements Listener {
     }
 
     @EventHandler
-    public void onBlockBreak1(BlockBreakEvent e) {
+    public void onBlockBreak(BlockBreakEvent e) {
         Player p = e.getPlayer();
         Location loc = e.getBlock().getLocation();
+
+        // Nur in der Citybuild-Welt
+        if (!p.getWorld().getName().equalsIgnoreCase("citybuild")) return;
+
         String plotId = Plot.getPlotId(loc.getBlockX(), loc.getBlockZ());
-        if (!manager.isClaimed(plotId)) {
-            if (manager.canBuildAt(p, loc)) {
-                if (!p.hasPermission("plots.admin")) {
-                    p.sendMessage(Main.prefix + "Du darfst in diesem Plot nicht abbauen!");
-                    e.setCancelled(true);
-                }
-            }
-        } else if (manager.isBorderBlock(loc)) {
+
+        // 1. Straße blockieren
+        if (isOnStreet(loc.getBlockX(), loc.getBlockZ())) {
             if (!p.hasPermission("plots.admin")) {
-                p.sendMessage(Main.prefix + "Du darfst den Rand nicht abbauen!");
+                p.sendMessage(Main.prefix + "§cDu darfst auf der Straße nicht abbauen!");
+                e.setCancelled(true);
+            }
+            return;
+        }
+
+        // 2. Unclaimed Plot blockieren
+        if (!manager.isClaimed(plotId)) {
+            if (!p.hasPermission("plots.admin")) {
+                p.sendMessage(Main.prefix + "§cDieses Plot ist nicht geclaimt. Abbauen verboten!");
+                e.setCancelled(true);
+            }
+            return;
+        }
+
+        // 3. Randblock blockieren
+        if (manager.isBorderBlock(loc)) {
+            if (!p.hasPermission("plots.admin")) {
+                p.sendMessage(Main.prefix + "§cDu darfst den Rand des Plots nicht abbauen!");
+                e.setCancelled(true);
+            }
+            return;
+        }
+
+        // 4. Geclaimtes Plot -> nur wenn trusted
+        if (!manager.isTrusted(plotId, p.getUniqueId())) {
+            if (!p.hasPermission("plots.admin")) {
+                p.sendMessage(Main.prefix + "§cDu bist auf diesem Plot nicht trusted!");
                 e.setCancelled(true);
             }
         }
@@ -61,5 +87,9 @@ public class PlotProtectionListener implements Listener {
         if (owner == null) return false; // ungeclaimt = niemand darf bauen
         if (owner.equals(player.getUniqueId())) return true; // Besitzer
         return manager.isTrusted(plotId, player.getUniqueId()); // Getrustet?
+    }
+
+    private boolean isOnStreet(int x, int z) {
+        return !Plot.isInsidePlot(x, z);
     }
 }

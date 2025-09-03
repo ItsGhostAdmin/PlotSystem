@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/PlotSystemGL.main.iml" filepath="$PROJECT_DIR$/.idea/modules/PlotSystemGL.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/de.ghost.PlotSystemGL.main.iml" filepath="$PROJECT_DIR$/.idea/modules/de.ghost.PlotSystemGL.main.iml" />
     </modules>
   </component>
 </project>

@@ -54,6 +54,7 @@ public class PlotCommand implements CommandExecutor {
                 }
 
                 manager.claim(id, player.getUniqueId());
+                manager.trust(id, player.getUniqueId());
                 Main.getInstance().getFlagManager().setFlag(id, "pve", false);
                 Main.getInstance().getFlagManager().setFlag(id, "build", true);
                 setPlotBorder(id, Material.DARK_PRISMARINE_SLAB);
@@ -77,6 +78,7 @@ public class PlotCommand implements CommandExecutor {
                 }
 
                 manager.unclaim(id1);
+                manager.untrust(id1, player.getUniqueId());
                 setPlotBorder(id1, Material.PRISMARINE_SLAB); // ✅ Heller Rand nach Unclaim
                 player.sendMessage(Main.prefix + "Plot wurde erfolgreich unclaimed.");
             }

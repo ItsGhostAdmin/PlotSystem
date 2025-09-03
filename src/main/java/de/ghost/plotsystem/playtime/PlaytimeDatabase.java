@@ -12,7 +12,7 @@ public class PlaytimeDatabase {
     private Connection connection;
 
     public void connect() {
-        String url = "jdbc:mysql://45.142.114.119:3306/citybuild";
+        String url = "jdbc:mysql://45.142.114.119:3306/citybuild?autoReconnect=true&useSSL=false";
         String user = "admin";
         String passwort = "2YWXntk06xQZ";
 
@@ -49,6 +49,13 @@ public class PlaytimeDatabase {
 
 
     public Connection getConnection() {
+        try {
+            if (connection == null || connection.isClosed() || !connection.isValid(2)) {
+                connect();
+            }
+        } catch (SQLException e) {
+            connect();
+        }
         return connection;
     }
 

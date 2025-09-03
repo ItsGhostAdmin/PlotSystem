@@ -23,7 +23,10 @@ public class JoinListener implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         e.setJoinMessage(null);
-        vanishManager.toggleVanish(p);
+        if (p.hasPermission("vanish.join")) {
+            vanishManager.vanish(p);
+        }
+
 
         if (!economyManager.hasAccount(p.getUniqueId())) {
             economyManager.createAccount(p.getUniqueId(), 5000, 0);

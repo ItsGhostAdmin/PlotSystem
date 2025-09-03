@@ -1,5 +1,6 @@
 package de.ghost.plotsystem.commands;
 
+import de.ghost.plotsystem.main.Main;
 import de.ghost.plotsystem.util.ReadonlyInventoryTracker;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -29,7 +30,6 @@ public class Enderchest implements CommandExecutor, Listener {
         if (args.length == 0) {
             // Eigene Enderchest öffnen (volle Rechte)
             player.openInventory(player.getEnderChest());
-            player.sendMessage("§aDein Enderchest wurde geöffnet.");
             return true;
         }
 
@@ -43,7 +43,6 @@ public class Enderchest implements CommandExecutor, Listener {
             if (target.equals(player)) {
                 // Wenn der Spieler sein eigenes Enderchest mit /ec <eigenen Namen> öffnen will
                 player.openInventory(player.getEnderChest());
-                player.sendMessage("§aDein Enderchest wurde geöffnet.");
                 return true;
             }
 
@@ -58,7 +57,6 @@ public class Enderchest implements CommandExecutor, Listener {
 
             // Öffne das readonly Inventar
             player.openInventory(readonlyInventory);
-            player.sendMessage("§aDu schaust dir das Enderchest von §e" + target.getName() + " §aan.");
 
             // Speichere im PlayerMetadata, dass dieser Spieler readonly guckt
             ReadonlyInventoryTracker.setReadonly(player, target);
@@ -66,7 +64,7 @@ public class Enderchest implements CommandExecutor, Listener {
             return true;
         }
 
-        player.sendMessage("§cVerwendung: /ec [Spieler]");
+        player.sendMessage(Main.prefix + "Verwendung: /ec [Spieler]");
         return true;
 
     }
@@ -84,7 +82,7 @@ public class Enderchest implements CommandExecutor, Listener {
             // Falls keine Permission "system.ec.modify", dann klick abbrechen
             if (!player.hasPermission("system.ec.modify")) {
                 event.setCancelled(true);
-                player.sendMessage("§cDu darfst das Enderchest von anderen nicht bearbeiten!");
+                player.sendMessage(Main.prefix + "Du darfst das Enderchest von anderen nicht bearbeiten!");
             }
         }
     }

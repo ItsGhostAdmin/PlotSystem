@@ -11,7 +11,7 @@ public class EconomySQLManager {
 
     public void connect() {
         try {
-            String url = "jdbc:mysql://45.142.114.119:3306/citybuild";
+            String url = "jdbc:mysql://45.142.114.119:3306/citybuild?autoReconnect=true&useSSL=false";
             String user = "admin";
             String passwort = "2YWXntk06xQZ";
             connection = DriverManager.getConnection(url, user, passwort);
@@ -46,6 +46,13 @@ public class EconomySQLManager {
     }
 
     public Connection getConnection() {
+        try {
+            if (connection == null || connection.isClosed() || !connection.isValid(2)) {
+                connect();
+            }
+        } catch (SQLException e) {
+            connect();
+        }
         return connection;
     }
 

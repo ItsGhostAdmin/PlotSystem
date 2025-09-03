@@ -19,15 +19,18 @@ commands:
   tpadeny:
   tpa:
   tpahere:
+  tpacancel:
   playtime:
   chatclear:
   v:
   vanish:
   rtp:
   home:
+  homes:
   sethome:
   delhome:
   job:
   ec:
   ptime:
   pweather:
+  gm:

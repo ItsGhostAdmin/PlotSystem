@@ -53,11 +53,11 @@ public class Vanish implements CommandExecutor {
         vanishManager.toggleVanish(target);
 
         if (vanishManager.isVanished(target)) {
-            player.sendMessage(Main.prefix + target.getName() + " ist nun im Vanish-Modus.");
-            target.sendMessage(Main.prefix + "Du wurdest von " + player.getName() + " in den Vanish-Modus versetzt.");
+            player.sendMessage(Main.prefix + "§b" + target.getName() + " §7ist nun im Vanish-Modus.");
+            target.sendMessage(Main.prefix + "Du wurdest von §b" + player.getName() + " §7in den Vanish-Modus versetzt.");
         } else {
-            player.sendMessage(Main.prefix + target.getName() + " ist nicht mehr im Vanish-Modus.");
-            target.sendMessage(Main.prefix + "Du wurdest von " + player.getName() + " aus dem Vanish-Modus genommen.");
+            player.sendMessage(Main.prefix + "§b" + target.getName() + " §7ist nicht mehr im Vanish-Modus.");
+            target.sendMessage(Main.prefix + "Du wurdest von §b" + player.getName() + "§7 aus dem Vanish-Modus genommen.");
         }
 
         return true;

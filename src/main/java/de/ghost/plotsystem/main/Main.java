@@ -4,10 +4,7 @@ import de.ghost.plotsystem.chestshop.ChestShopManager;
 import de.ghost.plotsystem.chestshop.ShopListener;
 import de.ghost.plotsystem.commands.*;
 import de.ghost.plotsystem.economy.*;
-import de.ghost.plotsystem.homesystem.DelHomeCommand;
-import de.ghost.plotsystem.homesystem.HomeCommand;
-import de.ghost.plotsystem.homesystem.HomeManager;
-import de.ghost.plotsystem.homesystem.SetHomeCommand;
+import de.ghost.plotsystem.homesystem.*;
 import de.ghost.plotsystem.jobs.*;
 import de.ghost.plotsystem.listener.*;
 import de.ghost.plotsystem.playtime.PlaytimeCommand;
@@ -19,17 +16,17 @@ import de.ghost.plotsystem.plot.flags.PlotFlagManager;
 import de.ghost.plotsystem.plot.PlotManager;
 import de.ghost.plotsystem.rtp.RTPCommand;
 import de.ghost.plotsystem.rtp.RTPGUIListener;
-import de.ghost.plotsystem.tpa.TPA;
-import de.ghost.plotsystem.tpa.TPADeny;
-import de.ghost.plotsystem.tpa.TPAHere;
-import de.ghost.plotsystem.tpa.TPAccept;
+import de.ghost.plotsystem.tpa.*;
 import de.ghost.plotsystem.util.*;
 import de.ghost.plotsystem.warp.*;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.io.File;
 import java.sql.SQLException;
 
 public class Main extends JavaPlugin {
@@ -40,6 +37,8 @@ public class Main extends JavaPlugin {
     public static String prefix = "§7[§bCityBuild§7] §7";
     public static String belohnung = "§7[§bBelohnung§7] ";
     public static String jobs = "§7[§bJobs§7] ";
+    public static String tpa = "§7[§bTPA§7] §7";
+    public static String home = "§7[§bHOMES§7] §7";
 
     private PlotManager plotManager;
     private SpawnManager spawnManager;
@@ -52,8 +51,12 @@ public class Main extends JavaPlugin {
     private PlaytimeManager playtimeManager;
     private ScoreboardM scoreboardManager;
     private VanishManager vanishManager;
-    private HomeManager homeManager;
+    private HomeDAO homeDAO;
+    private Database db;
     private PlaytimeRewardManager playtimeRewardManager;
+    private TPARequestManager tpaRequestManager;
+    private File homesConfigFile;
+    private FileConfiguration homesConfig;
 
     @Override
     public void onEnable() {
@@ -67,8 +70,8 @@ public class Main extends JavaPlugin {
         playtimeDatabase = new PlaytimeDatabase();
         playtimeManager = new PlaytimeManager(playtimeDatabase);
         vanishManager = new VanishManager();
-        homeManager = new HomeManager(this);
         playtimeRewardManager = new PlaytimeRewardManager(playtimeManager, economyManager);
+        tpaRequestManager = new TPARequestManager(this);
         JobManager.init();
 
         economySQLManager.connect();
@@ -79,6 +82,32 @@ public class Main extends JavaPlugin {
         WorldGenerator.generateCityBuildWorld();
         shopManager = new ChestShopManager();
         scoreboardManager = new ScoreboardM(this, playtimeManager);
+        AutomaticClear.startCleanTasks();
+
+        saveResource("homes.yml", false);
+        homesConfigFile = new File(getDataFolder(), "homes.yml");
+        homesConfig = YamlConfiguration.loadConfiguration(homesConfigFile);
+
+        try {
+            db = new Database(
+                    homesConfig.getString("mysql.host", "localhost"),
+                    homesConfig.getInt("mysql.port", 3306),
+                    homesConfig.getString("mysql.database", "minecraft"),
+                    homesConfig.getString("mysql.user", "root"),
+                    homesConfig.getString("mysql.password", ""),
+                    homesConfig.getBoolean("mysql.useSSL", false),
+                    homesConfig.getBoolean("mysql.autoReconnect", true)
+            );
+            db.open();
+        } catch (SQLException e) {
+            getLogger().severe("Konnte keine Datenbank-Verbindung herstellen: " + e.getMessage());
+        }
+        homeDAO = new HomeDAO(db);
+        try {
+            homeDAO.createTableIfNotExists();
+        } catch (SQLException e) {
+            getLogger().severe("Konnte Tabelle nicht erstellen: " + e.getMessage());
+        }
 
 
         registerCommands();
@@ -124,22 +153,25 @@ public class Main extends JavaPlugin {
         getCommand("warp").setExecutor(new Warp(warpManager));
         getCommand("setwarp").setExecutor(new SetWarp(warpManager));
         getCommand("delwarp").setExecutor(new DelWarp(warpManager));
-        getCommand("tpa").setExecutor(new TPA());
-        getCommand("tpaccept").setExecutor(new TPAccept());
-        getCommand("tpadeny").setExecutor(new TPADeny());
-        getCommand("tpahere").setExecutor(new TPAHere());
+        getCommand("tpa").setExecutor(new TPACommand(this));
+        getCommand("tpaccept").setExecutor(new TPAcceptCommand(this));
+        getCommand("tpadeny").setExecutor(new TPADenyCommand(this));
+        getCommand("tpahere").setExecutor(new TPAHereCommand(this));
+        getCommand("tpacancel").setExecutor(new TPACancelCommand(this));
         getCommand("playtime").setExecutor(new PlaytimeCommand(playtimeManager));
         getCommand("chatclear").setExecutor(new ClearChat());
         getCommand("v").setExecutor(new Vanish(vanishManager));
         getCommand("vanish").setExecutor(new Vanish(vanishManager));
         getCommand("rtp").setExecutor(new RTPCommand());
-        getCommand("home").setExecutor(new HomeCommand(this));
-        getCommand("sethome").setExecutor(new SetHomeCommand(this));
-        getCommand("delhome").setExecutor(new DelHomeCommand(this));
+        getCommand("sethome").setExecutor(new SetHomeCommand());
+        getCommand("delhome").setExecutor(new DelhomeCommand());
+        getCommand("home").setExecutor(new HomeCommand());
+        getCommand("homes").setExecutor(new HomesCommand());
         getCommand("job").setExecutor(new JobCommand());
         getCommand("ptime").setExecutor(new PTime());
         getCommand("pweather").setExecutor(new PWeather());
         getCommand("ec").setExecutor(new Enderchest());
+        getCommand("gm").setExecutor(new GamemodeCommand());
 
 
         getCommand("p").setTabCompleter(new PlotTabcompleter());
@@ -169,6 +201,8 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new HolzListener(), this);
         getServer().getPluginManager().registerEvents(new FarmerListener(), this);
         getServer().getPluginManager().registerEvents(new Enderchest(), this);
+        getServer().getPluginManager().registerEvents(new HomesCommand(), this);
+        getServer().getPluginManager().registerEvents(new HomesGUI(), this);
     }
 
     @Override
@@ -214,8 +248,26 @@ public class Main extends JavaPlugin {
         return warpManager;
     }
 
-    public HomeManager getHomeManager() {
-        return homeManager;
+    public HomeDAO getHomeDAO() {
+        return homeDAO;
     }
+
+    public FileConfiguration getHomesConfig() {
+        return homesConfig;
+    }
+
+    public File getHomesConfigFile() {
+        return homesConfigFile;
+    }
+
+    public Database getDb() {
+        return db;
+    }
+
+    public TPARequestManager getTpaRequestManager() {
+        return tpaRequestManager;
+    }
+
+
 
 }
